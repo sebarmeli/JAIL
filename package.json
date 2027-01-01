@@ -17,7 +17,8 @@
 		"grunt-contrib-jshint": "^3.2.0",
 		"grunt-contrib-uglify": "^5.2.2",
 		"grunt-contrib-watch": "^1.1.0",
-		"grunt-contrib-connect": "^3.0.0",
+		"grunt-contrib-connect": "^5.0.1",
+		"jasmine-core": "5.13.0",
 		"jasmine-jquery": "^2.1.1",
 		"jshint": "^2.13.6"
 	},
@@ -45,7 +46,18 @@
 		}
 	],
 	"overrides": {
-		"puppeteer": "^24.17.1",
-		"ws": "^8.17.0"
+		"puppeteer": "^25.19.0",
+		"ws": "^8.17.0",
+		"pacote": "^21.5.3",
+		"lodash": "^4.18.1",
+		"tar": "^8.2.4",
+		"glob@^9.0.0": "^15.0.21",
+		"glob@^13.0.0": "^15.0.21",
+		"minimatch@~3.0.2": "^3.1.5",
+		"minimatch@~3.0.4": "^3.1.5",
+		"minimatch@^10.0.0": "^11.0.33",
+		"jshint": {
+			"htmlparser2": "^12.0.0"
+		}
 	}
 }

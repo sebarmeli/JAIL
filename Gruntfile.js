@@ -42,8 +42,10 @@ module.exports = function(grunt) {
         src: 'src/jail.js',
         options: {
           specs: 'spec/jailSpec.js',
-          // 'latest' pulls Jasmine 7, which this plugin can't run
-          version: '5.13.0',
+          // Use the jasmine-core pinned in package.json (Jasmine 7 can't run this plugin).
+          // This path is relative to grunt-contrib-jasmine/.jasmine. A plain version number
+          // would download it through pacote, which breaks with our patched tar override.
+          version: '../../jasmine-core',
           helpers: [
             'spec/helpers/jasmine-jquery.js',
             'spec/helpers/specHelper.js'
