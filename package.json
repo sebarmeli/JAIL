@@ -12,7 +12,7 @@
 		"jquery": "^3.7.1"
 	},
 	"devDependencies": {
-		"grunt": "^1.6.1",
+		"grunt": "^1.6.3",
 		"grunt-contrib-jasmine": "^4.0.0",
 		"grunt-contrib-jshint": "^3.2.0",
 		"grunt-contrib-uglify": "^5.2.2",
