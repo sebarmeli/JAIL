@@ -6,6 +6,9 @@ JAIL is a jQuery plugin that lazy load images making your page load faster.
 
 Images are downloaded when they are visible or when they become visible inside the viewport (area you see in your browser). Images can be loaded after an event is triggered (such as `click`, `mouseover`, and `scroll`) or after a specified delay.  It's advisable to call jail() after the DOM has been constructed (document ready).
 
+> [!NOTE]
+> **Starting something new? You probably don't need JAIL.** Every major browser now lazy loads images natively with [`loading="lazy"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#loading), with no jQuery or JavaScript. JAIL is in maintenance mode, for sites that already use it. See [Migrating to native lazy loading](#migrating-to-native-lazy-loading).
+
 ## Getting Started
 
 First of all, this plugin requires you to make some HTML changes. The `data-src` attribute (HTML5 data attribute) should contain the location of the image, instead the `src` attribute should contain a placeholder such as a really tiny image (E.g. 1 px x 1 px). Also, I would suggest to add a `noscript` block so that in case the user doesn't have Javascript enabled, the images will be displayed (progressive enhancement).
@@ -30,6 +33,92 @@ In a basic scenario, you just need to import `jquery`, `jail.js` and call the ja
 ```
 
 The images in the viewport are loaded straight away after the DOM is ready. As soon other images become visible in the viewport (for instance after the user scrolls down), they are lazy loaded.
+
+## Migrating to native lazy loading
+
+### Basic usage
+
+Before:
+
+```html
+<img class="lazy" src="/img/blank.gif" data-src="/img/image1.jpg" width="800" height="600"/>
+<noscript>
+	<img src="/img/image1.jpg" width="800" height="600"/>
+</noscript>
+<script>
+	$(function(){
+		$('img.lazy').jail();
+	});
+</script>
+```
+
+After:
+
+```html
+<img src="/img/image1.jpg" loading="lazy" width="800" height="600" alt="Describe the image">
+```
+
+To migrate a page:
+
+1. Move the `data-src` value into `src`, and add `loading="lazy"`.
+2. Set `width` and `height`, so the page doesn't jump when the image arrives.
+3. Delete the placeholder, the `<noscript>` copy and the `jail()` call.
+4. Leave `loading="lazy"` off images visible when the page first opens. It can delay them.
+
+### Options
+
+| JAIL | Replacement |
+|---|---|
+| default, `event: 'scroll'` | `loading="lazy"` |
+| `loadHiddenImages: false` | `loading="lazy"`. Images inside `display:none` wait until they are shown; `visibility:hidden` ones can still load |
+| `placeholder` | A CSS `background` on the image |
+| `callbackAfterEachImage`, `error` | The image's own `load` and `error` events |
+| `offset`, `effect` | `IntersectionObserver` (below) |
+| `event: 'click'`, `'mouseover'`, `triggerElement` | An event listener (below) |
+| `timeout` | `setTimeout` around the code that sets `src` |
+
+`callback` (all images loaded) has no direct equivalent. Count the `load` events if you need it.
+
+### Custom distance or fade-in
+
+Use `IntersectionObserver` with `data-src`. `rootMargin` replaces `offset`. As with JAIL, these images need JavaScript to appear.
+
+```html
+<style>
+	img[data-src] { opacity: 0; }
+	img { transition: opacity .4s; }
+</style>
+
+<img data-src="/img/image1.jpg" width="800" height="600" alt="Describe the image">
+
+<script>
+	const observer = new IntersectionObserver((entries) => {
+		entries.filter((entry) => entry.isIntersecting).forEach(({ target: img }) => {
+			observer.unobserve(img);
+			img.addEventListener('load', () => img.removeAttribute('data-src'), { once: true });
+			img.src = img.dataset.src;
+		});
+	}, { rootMargin: '300px' });
+
+	document.querySelectorAll('img[data-src]').forEach((img) => observer.observe(img));
+</script>
+```
+
+### Load on click
+
+```html
+<button id="show-photo">Show photo</button>
+<img id="photo" data-src="/img/image1.jpg" width="800" height="600" alt="Describe the image">
+
+<script>
+	document.querySelector('#show-photo').addEventListener('click', () => {
+		const img = document.querySelector('#photo');
+		img.src = img.dataset.src;
+	}, { once: true });
+</script>
+```
+
+For hover, listen for `mouseenter` on the image, and also give keyboard and touch users a way to load it.
 
 ## Config
 You can add additional configuration options when you initially call jail():
@@ -194,6 +283,6 @@ grunt
 
 ## Licence
 
-Copyright (c) 2011-2012 Sebastiano Armeli-Battana
+Copyright (c) 2011-2027 Sebastiano Armeli
 Licensed under the MIT license.
 (https://github.com/sebarmeli/JAIL/blob/master/MIT-LICENSE.txt)
