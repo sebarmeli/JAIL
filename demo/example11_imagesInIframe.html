@@ -14,8 +14,20 @@
 			</div>
 			<iframe id="images" src="iframe_11.html" width="700px" height="500px;">
 			</iframe>
-				<script type="text/javascript">	$('#images').load(function(){$(document.getElementById("images").contentDocument.documentElement).find("html").context.children[0].children[4].innerHTML = "$(function(){$(\"img.lazy\").jail();});";});	
-		</script>
+				<script type="text/javascript">
+					// Run jail inside the iframe, using the iframe's own jQuery
+					var frame = document.getElementById('images');
+					function startJail() {
+						frame.contentWindow.jQuery(function($) {
+							$('img.lazy').jail();
+						});
+					}
+					if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentWindow.jQuery) {
+						startJail();
+					} else {
+						$(frame).on('load', startJail);
+					}
+				</script>
 		</div>
 	</body>
 </html>

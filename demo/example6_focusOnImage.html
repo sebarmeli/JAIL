@@ -14,12 +14,12 @@
 					placeholder : 'img/loader.gif'
 				});
 				
-				$('ul li a').click(function(){
+				$('ul li a').on('click', function(){
 					var imgNumber = $(this).attr("href").substring(4);
 					if (!imgNumber) {
 						imgNumber = parseInt(imgNumber, 10);
 					}
-					$('img.lazy').eq(imgNumber - 1).focus();
+					$('img.lazy').eq(imgNumber - 1).trigger('focus');
 				});
 			});
 		</script>

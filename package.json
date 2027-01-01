@@ -9,7 +9,7 @@
 		"email": "seba.armeli@gmail.com"
 	},
 	"dependencies": {
-		"jquery": "^3.7.1"
+		"jquery": "^3.7.1 || ^4.1.0"
 	},
 	"devDependencies": {
 		"grunt": "^1.6.3",
@@ -23,8 +23,8 @@
 	},
 	"scripts": {
 		"test": "grunt test",
-		"build:gh-pages": "./scripts/build-gh-pages.sh",
-		"deploy:gh-pages": "npm run build:gh-pages && git checkout gh-pages && rm -rf * && cp -r ./gh-pages-build/* . && git add . && git commit -m 'Update GitHub Pages' && git push origin gh-pages && git checkout -"
+		"build": "grunt jshint uglify && npm run build:gh-pages",
+		"build:gh-pages": "./scripts/build-gh-pages.sh"
 	},
 	"keywords": [
 		"asynchronous",
