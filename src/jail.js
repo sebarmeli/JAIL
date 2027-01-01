@@ -7,8 +7,7 @@
 * Licensed under the MIT license.
 * https://github.com/sebarmeli/JAIL/blob/master/MIT-LICENSE.txt
 *
-* Tested with jQuery 1.3.2+ on FF 2+, Opera 10+, Safari 4+, Chrome 8+ on Win/Mac/Linux
-* and IE 6/7/8 on Win.
+* Tested with jQuery 3.7 and 4.1 in current browsers.
 *
 * Contributor : Derek Lindahl - @dlindahl
 *
@@ -127,7 +126,7 @@
 					options = e.data.options,
 					images = e.data.images;
 				
-				currentStack = $.extend( {}, images );
+				currentStack = $.makeArray( images );
 				
 				// Load the image
 				_loadImage( options, $img );
@@ -151,7 +150,7 @@
 		// After [timeout] has elapsed, load the visible images
 		setTimeout(function() {
 			
-			currentStack = $.extend( {}, images );
+			currentStack = $.makeArray( images );
 			
 			//Load the visible ones
 			images.each(function(){
@@ -227,7 +226,7 @@
 
 		images.data('poller', setTimeout(function() {
 			
-			currentStack = $.extend( {}, images );
+			currentStack = $.makeArray( images );
 			_purgeStack(currentStack);
 			
 			// Load only the images left
@@ -235,7 +234,7 @@
 				if (this === window) {
 					return;
 				}
-				_loadImageIfVisible(options, this, currentStack);
+				_loadImageIfVisible(options, this, $(currentStack));
 			});
 			
 			//Unbind when there are no images
@@ -328,11 +327,18 @@
 	* @param $img : image selected - jQuery obj
 	*/
 	function _loadImage ( options, $img ) {
-		
+
+		var src = $img.attr("data-src");
+
+		// Already loaded (no 'data-src' left) or already loading: nothing to request
+		if ( !src || $img.data("jailLoading") ) { return; }
+		$img.data("jailLoading", true);
+
 		// Use cache Image object to show images only when ready
 		var cache = new Image();
 
 		cache.onload = function() {
+			$img.removeData("jailLoading");
 			$img.hide().attr("src", cache.src);
 			
 			$img.removeAttr('data-src');
@@ -370,6 +376,9 @@
 		 * decide what to do with it.
 		 */
 		cache.onerror = function(){
+
+			// Allow another attempt later
+			$img.removeData("jailLoading");
 			
 			if(!('error' in options)) { return; }
 
@@ -378,7 +387,7 @@
 			options.error.apply($.jail, args);
 		};
 
-		cache.src = $img.attr("data-src");
+		cache.src = src;
 	}
 		
 	/* 

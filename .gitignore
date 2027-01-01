@@ -5,3 +5,5 @@ _SpecRunner.html
 
 *.sublime-project
 *.sublime-workspace
+gh-pages-build
+.grunt

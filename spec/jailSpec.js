@@ -1,8 +1,9 @@
 describe("JAIL plugin", function() {
 
     afterEach(function() {
+        $('html, body').stop(true, true).scrollTop(0);
         $('#container').empty();
-        $(window).off('scroll');
+        $(window).off('scroll resize');
     });
 
     it("should load the images when visible", function(done) {
@@ -76,7 +77,7 @@ describe("JAIL plugin", function() {
             event: 'click',
             triggerElement: 'a.link'
         });
-        $('a.link').click();
+        $('a.link').trigger('click');
 
         setTimeout(function() {
             expect($('img#img1').attr("src")).toMatch(/sample1.jpg/);
@@ -111,7 +112,7 @@ describe("JAIL plugin", function() {
         $('#container img').jail({
             event: 'mouseover'
         });
-        $('#img2').mouseover();
+        $('#img2').trigger('mouseover');
 
         setTimeout(function() {
             expect($('img#img2').attr("src")).toMatch(/sample2.jpg/);
@@ -187,5 +188,34 @@ describe("JAIL plugin", function() {
             expect($('img#img2').attr("data-src")).toBeFalsy();
             done();
         }, 1000);
+    });
+
+    it("should not request anything for an image that is already loaded", function(done) {
+        loadFixtures('myfixture.html');
+
+        // img1 is already loaded: real src, no data-src
+        $('img#img1').attr('src', 'spec/fixtures/img/sample1.jpg').removeAttr('data-src');
+
+        var requested = [],
+            RealImage = window.Image;
+
+        window.Image = function() {
+            var img = new RealImage();
+            Object.defineProperty(img, 'src', {
+                set: function(v) { requested.push(String(v)); },
+                get: function() { return ''; }
+            });
+            return img;
+        };
+
+        $('img#img1').jail({ event: 'mouseover' });
+        $('img#img1').trigger('mouseover');
+
+        setTimeout(function() {
+            window.Image = RealImage;
+            expect(requested).toEqual([]);
+            expect($('img#img1').attr('src')).toMatch(/sample1.jpg/);
+            done();
+        }, 500);
     });
 });

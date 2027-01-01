@@ -28,7 +28,7 @@ module.exports = function(grunt) {
           '<%= grunt.template.today("yyyy-mm-dd") %>\n' +
           '<%= pkg.homepage ? "* " + pkg.homepage + "\\n" : "" %>' +
           '* Copyright (c) <%= grunt.template.today("yyyy") %> <%= pkg.author.name %>;' +
-          ' Licensed <%= _.pluck(pkg.licenses, "type").join(", ") %> */\n'
+          ' Licensed <%= pkg.licenses.map(function (l) { return l.type; }).join(", ") %> */\n'
       },
       dist: {
         files: {
@@ -42,6 +42,10 @@ module.exports = function(grunt) {
         src: 'src/jail.js',
         options: {
           specs: 'spec/jailSpec.js',
+          // Use the jasmine-core pinned in package.json (Jasmine 7 can't run this plugin).
+          // This path is relative to grunt-contrib-jasmine/.jasmine. A plain version number
+          // would download it through pacote, which breaks with our patched tar override.
+          version: '../../jasmine-core',
           helpers: [
             'spec/helpers/jasmine-jquery.js',
             'spec/helpers/specHelper.js'
@@ -50,7 +54,11 @@ module.exports = function(grunt) {
             'lib/jquery.js',
             'lib/require.js'
           ],
-          host: 'http://127.0.0.1:8000'
+          host: 'http://127.0.0.1:8000',
+          // Ubuntu 23.10+ CI runners block Chrome's sandbox, so disable it there only.
+          sandboxArgs: {
+            args: process.env.CI ? ['--no-sandbox', '--disable-setuid-sandbox'] : []
+          }
         }
       }
     },
