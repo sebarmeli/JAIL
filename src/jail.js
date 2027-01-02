@@ -53,8 +53,8 @@
 		// current stack of images
 		currentStack = [],
 		
-		// true if 'callback' fn is called
-		isCallbackDone = false;
+		// failed requests allowed for an image before giving up on it
+		maxAttempts = 3;
 		
 	/* 
 	* Public function defining 'jail'
@@ -66,7 +66,8 @@
 	$.jail = function( elems, opts ) {
 
 		var elements = elems || {},
-			options = $.extend( {}, defaults, opts );
+			// 'isCallbackDone' is true once 'callback' has been called for this instance
+			options = $.extend( {}, defaults, opts, { isCallbackDone : false } );
 	
 		// Initialize plugin
 		$.jail.prototype.init( elements, options );
@@ -93,6 +94,9 @@
 		
 		// Store the selector triggering jail into 'triggerElem' data for the images selected 
 		elements.data("triggerElem", ( options.triggerElement ) ? $( options.triggerElement ) : $window );
+		
+		// Calling jail() again gives broken images a fresh start
+		elements.removeData("jailFailures");
 		
 		// Use a placeholder in case it is specified
 		if ( !!options.placeholder ) {
@@ -129,7 +133,7 @@
 				currentStack = $.makeArray( images );
 				
 				// Load the image
-				_loadImage( options, $img );
+				_loadImage( options, $img, images );
 
 				// Image has been loaded so there is no need to listen anymore
 				$(e.currentTarget).off( e.type + '.' + options.id );
@@ -292,7 +296,7 @@
 		
 		// Load the image if it is not hidden and visible in the screen
 		if( isVisible && _isInTheScreen( container, $img, options.offset ) ) {
-			_loadImage( options, $img );
+			_loadImage( options, $img, images );
 		}
 	}
 	
@@ -325,13 +329,19 @@
 	*
 	* @param options : configurations object
 	* @param $img : image selected - jQuery obj
+	* @param images : images of this jail instance, used to know when all of them are loaded
 	*/
-	function _loadImage ( options, $img ) {
+	function _loadImage ( options, $img, images ) {
 
-		var src = $img.attr("data-src");
+		var src = $img.attr("data-src"),
+			failures = $img.data("jailFailures") || 0;
 
 		// Already loaded (no 'data-src' left) or already loading: nothing to request
 		if ( !src || $img.data("jailLoading") ) { return; }
+
+		// Broken image: stop requesting it
+		if ( failures >= maxAttempts ) { return; }
+
 		$img.data("jailLoading", true);
 
 		// Use cache Image object to show images only when ready
@@ -363,9 +373,9 @@
 				options.callbackAfterEachImage.call( this, $img, options );
 			}
 			
-			if ( _isAllImagesLoaded (currentStack) && !!options.callback && !isCallbackDone ) {
+			if ( _isAllImagesLoaded (images) && !!options.callback && !options.isCallbackDone ) {
+				options.isCallbackDone = true;
 				options.callback.call($.jail, options);
-				isCallbackDone = true;
 			}
 		};
 
@@ -377,8 +387,9 @@
 		 */
 		cache.onerror = function(){
 
-			// Allow another attempt later
+			// Allow another attempt later, up to 'maxAttempts'
 			$img.removeData("jailLoading");
+			$img.data("jailFailures", failures + 1);
 			
 			if(!('error' in options)) { return; }
 

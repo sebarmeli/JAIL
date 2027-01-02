@@ -218,4 +218,66 @@ describe("JAIL plugin", function() {
             done();
         }, 500);
     });
+
+    it("should call 'callback' once for each jail instance", function(done) {
+        loadFixtures('myfixture2.html');
+
+        var calls = { first: 0, second: 0, pending: 0 };
+
+        $('img#img1').jail({ id: 'first', offset: 10000, callback: function() { calls.first++; } });
+
+        setTimeout(function() {
+            // img3 stays out of view, so the 'pending' instance never completes
+            $('img#img3').jail({ id: 'pending', callback: function() { calls.pending++; } });
+            $('img#img2').jail({ id: 'second', offset: 10000, callback: function() { calls.second++; } });
+
+            setTimeout(function() {
+                expect($('img#img3').attr("data-src")).toBeTruthy();
+                expect(calls).toEqual({ first: 1, second: 1, pending: 0 });
+                done();
+            }, 500);
+        }, 500);
+    });
+
+    it("should not call 'callback' early when another instance has finished", function(done) {
+        loadFixtures('myfixture2.html');
+
+        var calls = { partial: 0, complete: 0 };
+
+        // Both load at the same time; 'partial' still has img3 out of view
+        $('img#img1, img#img3').jail({ id: 'partial', callback: function() { calls.partial++; } });
+        $('img#img2').jail({ id: 'complete', offset: 10000, callback: function() { calls.complete++; } });
+
+        setTimeout(function() {
+            expect($('img#img1').attr("data-src")).toBeFalsy();
+            expect($('img#img3').attr("data-src")).toBeTruthy();
+            expect(calls).toEqual({ partial: 0, complete: 1 });
+            done();
+        }, 500);
+    });
+
+    it("should stop requesting a broken image after 3 failed attempts", function(done) {
+        loadFixtures('myfixture.html');
+
+        var errors = 0,
+            scrolls = 0,
+            $img = $('img#img1').attr('data-src', '/missing.jpg');
+
+        $img.jail({ error: function() { errors++; } });
+
+        var timer = setInterval(function() {
+            $(window).trigger('scroll');
+            if (++scrolls < 8) { return; }
+
+            clearInterval(timer);
+            expect(errors).toBe(3);
+
+            // Calling jail() again starts over
+            $img.jail({ id: 'again', error: function() { errors++; } });
+            setTimeout(function() {
+                expect(errors).toBe(4);
+                done();
+            }, 300);
+        }, 150);
+    });
 });
