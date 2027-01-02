@@ -13,8 +13,8 @@
 *
 * @link http://github.com/sebarmeli/JAIL
 * @author Sebastiano Armeli-Battana
- * @date 30/08/2025
- * @version 2.0.0
+ * @date 01/01/2027
+ * @version 2.0.1
 *
 */
 ;(function ( name, definition ){

@@ -1,3 +1,16 @@
+JAIL 2.0.1 (01/01/2027) 
+-----------------------	-
+- jQuery 4 support (jQuery 3.7.1+ still supported)
+- 'callback' is called once for each jail() call, instead of once per page. Pages calling jail() several times will see it run each time
+- Broken images are requested up to 3 times, instead of on every scroll. Call jail() again to retry them
+- Images already loaded, or still loading, are not requested again
+- README fixes and guide to migrate to native lazy loading
+
+JAIL 2.0.0 (31/08/2025) 
+-----------------------	-
+- jQuery 3 support
+- Updated build and test tooling
+
 JAIL 1.0.0 (14/10/2011) 
 ----------------------- -
 - Important fix inside _isVisibleInContainer() aroudn checking if the parent of the image exists
