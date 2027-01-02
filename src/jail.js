@@ -14,21 +14,28 @@
 * @link http://github.com/sebarmeli/JAIL
 * @author Sebastiano Armeli-Battana
  * @date 01/01/2027
- * @version 2.0.1
+ * @version 2.0.2
 *
 */
 ;(function ( name, definition ){
 
-	var theModule = definition(jQuery),
-		hasDefine = typeof define === 'function' && define.amd;
+	var hasDefine = typeof define === 'function' && define.amd,
+		hasGlobal = typeof jQuery !== 'undefined',
+		theModule;
 
-	if ( hasDefine ){  // AMD module
+	if ( hasDefine && !hasGlobal ){  // AMD module, the loader provides jQuery
 
-		define( name , ['jquery'], theModule );
+		define( ['jquery'], definition );
 		
-	}  else { // assign 'jail' to global objects
+	}  else { // register the plugin on the global jQuery straight away
 		
-		( this.jQuery || this.$ || this )[name] = theModule;
+		theModule = definition(jQuery);
+		jQuery[name] = theModule;
+
+		// Named, so that loading this file with a <script> tag doesn't upset the AMD loader
+		if ( hasDefine ) {
+			define( name, ['jquery'], function() { return theModule; } );
+		}
 
 	}
 }( 'jail', function ($) {
@@ -414,6 +421,9 @@
 		var parent = $img.parent(),
 			isVisible = true;
 
+		// Checked here because the loop below is skipped for images directly inside <body>
+		if ( $img.css("visibility") === "hidden" ) { return false; }
+
 		while ( parent.length && parent.get(0).nodeName.toUpperCase() !== "BODY" ) {
 			// Consider the 'overflow' property
 			if ( parent.css("overflow") === "hidden" ) {
@@ -432,7 +442,7 @@
 				}
 			}
 			
-			if ( parent.css("visibility") === "hidden" || $img.css("visibility") === "hidden" ) {
+			if ( parent.css("visibility") === "hidden" ) {
 				isVisible = false;
 				break;
 			}
