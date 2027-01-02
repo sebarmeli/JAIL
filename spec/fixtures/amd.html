@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<body>
+	<img id="img1" data-src="/demo/img/sample1_th.jpg" src="/demo/img/blank.gif" width="100" height="100"/>
+	<script src="/lib/require.js"></script>
+	<script>
+		// jQuery is only available as a module here: no global, and no shim for jail
+		define('jquery-private', ['jquery'], function($) { return $.noConflict(true); });
+		requirejs.config({
+			baseUrl: '/lib',
+			paths: { app: '../src' },
+			map: { '*': { jquery: 'jquery-private' }, 'jquery-private': { jquery: 'jquery' } }
+		});
+		require(['jquery', 'app/jail'], function($) {
+			$('#img1').jail();
+		});
+	</script>
+</body>
+</html>

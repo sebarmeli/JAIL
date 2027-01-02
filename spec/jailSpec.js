@@ -280,4 +280,30 @@ describe("JAIL plugin", function() {
             }, 300);
         }, 150);
     });
+
+    it("should not load a 'visibility:hidden' image directly inside body", function(done) {
+        var $img = $('<img data-src="/demo/img/sample1_th.jpg" width="100" height="100" style="visibility:hidden; position:absolute; top:0; left:0;"/>').appendTo('body');
+
+        $img.jail({ id: 'hidden' });
+
+        setTimeout(function() {
+            expect($img.attr('data-src')).toBeTruthy();
+            $img.remove();
+            done();
+        }, 500);
+    });
+
+    it("should work with an AMD loader without a shim or a global jQuery", function(done) {
+        var $frame = $('<iframe src="/spec/fixtures/amd.html" width="300" height="300"></iframe>').appendTo('body');
+
+        setTimeout(function() {
+            var frame = $frame[0].contentWindow;
+
+            expect(frame.jQuery).toBeUndefined();
+            expect(frame.document.getElementById('img1').getAttribute('data-src')).toBeNull();
+            expect(frame.document.getElementById('img1').src).toMatch(/sample1_th.jpg/);
+            $frame.remove();
+            done();
+        }, 1500);
+    });
 });

@@ -1,3 +1,8 @@
+JAIL 2.0.2 (01/01/2027) 
+-----------------------	-
+- AMD: jail.js no longer needs a global jQuery or a 'shim' (#49, thanks to willianpts)
+- Images with "visibility:hidden" directly inside <body> are not loaded anymore, unless 'loadHiddenImages' is true
+
 JAIL 2.0.1 (01/01/2027) 
 -----------------------	-
 - jQuery 4 support (jQuery 3.7.1+ still supported)
