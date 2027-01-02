@@ -2,7 +2,7 @@
 
 JAIL is a jQuery plugin that lazy load images making your page load faster. 
 
-[![Build Status](https://secure.travis-ci.org/sebarmeli/JAIL.png)](http://travis-ci.org/sebarmeli/JAIL)
+[![Build Status](https://github.com/sebarmeli/JAIL/actions/workflows/deploy.yml/badge.svg?branch=master)](https://github.com/sebarmeli/JAIL/actions/workflows/deploy.yml)
 
 Images are downloaded when they are visible or when they become visible inside the viewport (area you see in your browser). Images can be loaded after an event is triggered (such as `click`, `mouseover`, and `scroll`) or after a specified delay.  It's advisable to call jail() after the DOM has been constructed (document ready).
 
@@ -124,7 +124,7 @@ For hover, listen for `mouseenter` on the image, and also give keyboard and touc
 You can add additional configuration options when you initially call jail():
 
 - `id`          : unique identifier for this jail instance. - Default: `jail`
-- `timeout`     : number of msec after that the images will be loaded - Default: `10`
+- `timeout`     : number of msec after that the images will be loaded - Default: `1`
 - `effect`      : any jQuery effect that makes the images display (e.g. "fadeIn") - Default: `NULL`
 
   **NOTE:** If you are loading a large number of images, it is best  NOT to use this setting.
@@ -132,8 +132,9 @@ You can add additional configuration options when you initially call jail():
 - `speed`       : string or number determining how long the animation will run  - Default: 400
 - `triggerElement`    : selector that triggers the images to be loaded - Default: `NULL`
 - `event`       : event : event that triggers the image to be loaded. You can choose among `load`, `click`, `mouseover`, 'scroll', etc. Default: `load`
-- `callback`    : function that will be called after all the images are loaded - Default: ""
+- `callback`    : function that will be called after all the images are loaded, once for each jail() call - Default: ""
 - `callbackAfterEachImage`    : function that will be called after each image is loaded - Default: ""
+- `error`       : function that will be called each time an image fails to load. It receives the image (jQuery object), the options and the error event. A broken image is requested up to 3 times; call jail() again to retry it - Default: none
 - `placeholder` : location of an image (such a loader) you want to display while waiting for the images to be loaded - Default: ""
 - `offset`      : an offset of "500" would cause any images that are less than 500px below the bottom of the window or 500px above the top of the window to load. - Default: 0
 - `loadHiddenImages` : boolean to load hidden images - Default: false (so hidden images are not loaded)
@@ -168,7 +169,7 @@ Here are some examples on how to invoke jail() in order to have a better underst
 	});
 ```
 
-### After 1 second the hidden images are loaded
+### Wait 1 second before loading the visible images
 
 ```javascript
 	$(function(){
@@ -210,7 +211,7 @@ Here are some examples on how to invoke jail() in order to have a better underst
 	});
 ```
 
-### Ignore hidden images to be loaded (images with or under a "display:none" or with hidden "visibility" or not visible inside a "overflow:hidden" element)
+### Load hidden images too (images with or under a "display:none" or with hidden "visibility" or not visible inside a "overflow:hidden" element). By default they are ignored
 
 ```javascript
 	$(function(){
@@ -273,12 +274,12 @@ You can run the Jasmine specs with:
 npm test
 ```
 
-This will run JSHint, and then the Jasmine specs in a headless browser.
+This will run the Jasmine specs in a headless browser.
 
 You can run JSHint, Jasmine specs and the minification tool by simply launching:
 
 ```
-grunt
+npx grunt
 ```
 
 ## Licence
